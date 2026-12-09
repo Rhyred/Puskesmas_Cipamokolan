@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Poster Panduan Baca Angka Tensi Kemenkes RI">
+  <rect width="800" height="1000" rx="36" fill="#f8fafc"/>
+  <rect x="44" y="44" width="712" height="912" rx="28" fill="#ffffff" stroke="#0d9488" stroke-width="4"/>
+  <rect x="84" y="88" width="320" height="48" rx="24" fill="#0d9488"/>
+  <text x="244" y="119" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#ffffff">GARAM-ASIK · CEK TENSI</text>
+  <text x="84" y="205" font-family="Arial, sans-serif" font-size="48" font-weight="bold" fill="#122c2a">Patokan Angka Tensi</text>
+  <rect x="84" y="248" width="632" height="102" rx="18" fill="#ecfdf5" stroke="#15803d" stroke-width="3"/>
+  <text x="114" y="295" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#14532d">Normal: &lt; 120 / &lt; 80 mmHg</text>
+  <text x="114" y="330" font-family="Arial, sans-serif" font-size="23" fill="#166534">Pertahankan pola hidup sehat &amp; cek 1x/bulan</text>
+  <rect x="84" y="368" width="632" height="102" rx="18" fill="#fefce8" stroke="#ca8a04" stroke-width="3"/>
+  <text x="114" y="415" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#713f12">Waspada: 120–139 / 80–89</text>
+  <text x="114" y="450" font-family="Arial, sans-serif" font-size="23" fill="#854d0e">Terapkan perilaku CERDIK &amp; kurangi garam</text>
+  <rect x="84" y="488" width="632" height="102" rx="18" fill="#fff7ed" stroke="#ea580c" stroke-width="3"/>
+  <text x="114" y="535" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#9a3412">Tingkat 1: 140–159 / 90–99</text>
+  <text x="114" y="570" font-family="Arial, sans-serif" font-size="23" fill="#c2410c">Konsultasi ke Puskesmas &amp; kontrol rutin</text>
+  <rect x="84" y="608" width="632" height="102" rx="18" fill="#fff5f5" stroke="#dc2626" stroke-width="3"/>
+  <text x="114" y="655" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#991b1b">Tingkat 2: ≥ 160 / ≥ 100</text>
+  <text x="114" y="690" font-family="Arial, sans-serif" font-size="23" fill="#b91c1c">Segera periksa dokter untuk pengobatan</text>
+  <rect x="84" y="728" width="632" height="110" rx="18" fill="#7f1d1d"/>
+  <text x="114" y="778" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#ffffff">Krisis (Bahaya): ≥ 180 / ≥ 120</text>
+  <text x="114" y="814" font-family="Arial, sans-serif" font-size="23" fill="#fecaca">Segera ke IGD atau Puskesmas terdekat sekarang!</text>
+  <text x="400" y="908" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#0f766e">Puskesmas Cipamokolan · Standar Kemenkes RI</text>
+</svg>

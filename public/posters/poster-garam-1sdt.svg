@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Poster Takaran Garam Aman Maksimal 1 Sendok Teh Per Hari">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdfa"/>
+      <stop offset="100%" stop-color="#ccfbf1"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" rx="36" fill="url(#bg1)"/>
+  <rect x="44" y="44" width="712" height="912" rx="28" fill="#ffffff" stroke="#0d9488" stroke-width="4"/>
+  <rect x="84" y="88" width="320" height="48" rx="24" fill="#0d9488"/>
+  <text x="244" y="119" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#ffffff">GARAM-ASIK · DIET GARAM</text>
+  <text x="84" y="210" font-family="Arial, sans-serif" font-size="52" font-weight="bold" fill="#122c2a">Batas Garam Harian</text>
+  <text x="84" y="275" font-family="Arial, sans-serif" font-size="56" font-weight="bold" fill="#0d9488">Maks. 1 Sendok Teh</text>
+  <rect x="84" y="320" width="632" height="145" rx="22" fill="#fff7ed" stroke="#f97316" stroke-width="3"/>
+  <text x="400" y="382" text-anchor="middle" font-family="Arial, sans-serif" font-size="44" font-weight="bold" fill="#c2410c">5 Gram = 2.000 mg Natrium</text>
+  <text x="400" y="432" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" fill="#7c2d12">Termasuk bumbu, kecap, ikan asin &amp; makanan kemasan</text>
+  <text x="84" y="540" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#122c2a">Trik Masak Enak Tanpa Asin Berlebih:</text>
+  <circle cx="106" cy="598" r="14" fill="#0d9488"/>
+  <text x="136" y="608" font-family="Arial, sans-serif" font-size="28" fill="#122c2a">Pakai sereh, kunyit, bawang &amp; jeruk limau</text>
+  <circle cx="106" cy="662" r="14" fill="#0d9488"/>
+  <text x="136" y="672" font-family="Arial, sans-serif" font-size="28" fill="#122c2a">Kurangi ikan asin, kerupuk &amp; mie instan</text>
+  <circle cx="106" cy="726" r="14" fill="#0d9488"/>
+  <text x="136" y="736" font-family="Arial, sans-serif" font-size="28" fill="#122c2a">Cek kolom Natrium pada label kemasan</text>
+  <rect x="84" y="810" width="632" height="100" rx="20" fill="#0f766e"/>
+  <text x="400" y="868" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="bold" fill="#ffffff">Puskesmas Cipamokolan · Kendali Hipertensi</text>
+</svg>

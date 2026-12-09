@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Poster Mitos dan Fakta Obat Hipertensi dan Ginjal">
+  <rect width="800" height="1000" rx="36" fill="#fff7ed"/>
+  <rect x="44" y="44" width="712" height="912" rx="28" fill="#ffffff" stroke="#0d9488" stroke-width="4"/>
+  <rect x="84" y="88" width="320" height="48" rx="24" fill="#0d9488"/>
+  <text x="244" y="119" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#ffffff">GARAM-ASIK · PATUH OBAT</text>
+  <text x="84" y="210" font-family="Arial, sans-serif" font-size="48" font-weight="bold" fill="#122c2a">Obat Hipertensi</text>
+  <text x="84" y="268" font-family="Arial, sans-serif" font-size="48" font-weight="bold" fill="#0d9488">Melindungi Ginjal</text>
+  <rect x="84" y="320" width="632" height="220" rx="20" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+  <text x="114" y="375" font-family="Arial, sans-serif" font-size="26" font-weight="bold" fill="#991b1b">MITOS YANG KELIRU:</text>
+  <text x="114" y="425" font-family="Arial, sans-serif" font-size="28" fill="#122c2a">"Minum obat tensi tiap hari bikin ginjal</text>
+  <text x="114" y="465" font-family="Arial, sans-serif" font-size="28" fill="#122c2a">rusak, jadi lebih baik berhenti."</text>
+  <text x="114" y="512" font-family="Arial, sans-serif" font-size="22" fill="#b91c1c">Justru darah tinggi tak terkontrol yang merusak ginjal!</text>
+  <rect x="84" y="570" width="632" height="240" rx="20" fill="#ecfdf5" stroke="#15803d" stroke-width="3"/>
+  <text x="114" y="625" font-family="Arial, sans-serif" font-size="26" font-weight="bold" fill="#166534">FAKTA MEDIS:</text>
+  <text x="114" y="675" font-family="Arial, sans-serif" font-size="27" fill="#122c2a">1. Obat sesuai resep melindungi jantung &amp; ginjal.</text>
+  <text x="114" y="725" font-family="Arial, sans-serif" font-size="27" fill="#122c2a">2. Jangan stop obat meski tensi sudah normal.</text>
+  <text x="114" y="775" font-family="Arial, sans-serif" font-size="27" fill="#122c2a">3. Konsultasikan ke dokter Puskesmas bila ragu.</text>
+  <text x="400" y="900" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#0f766e">Puskesmas Cipamokolan · Patuh Obat Setiap Hari</text>
+</svg>
