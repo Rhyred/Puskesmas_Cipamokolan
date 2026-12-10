@@ -1,133 +1,190 @@
 import { useState, type FormEvent } from 'react'
-import { getJakartaToday } from '../../lib/dates'
-import { nextPatientCode, STATUSES, validatePatientRow, type Patient, type Status } from '../../lib/patients'
-
-const AGE_GROUPS = ['40–49', '50–59', '60–69', '70+']
-
-interface FormState {
-  code: string
-  sex: 'L' | 'P'
-  ageGroup: string
-  bloodPressure: string
-  onStandard: boolean
-  status: Status
-  visitDate: string
-}
+import { PATIENT_STATUSES, validatePatientInput, type Patient, type PatientInput } from '../../lib/patients'
 
 interface PatientFormProps {
   patients: Patient[]
-  onSave: (patients: Patient[]) => void
+  patient?: Patient
+  onSave: (patient: PatientInput, id?: string) => Promise<void>
+  onCancel: () => void
 }
 
-export function PatientForm({ patients, onSave }: PatientFormProps) {
-  const [form, setForm] = useState<FormState>(() => ({
-    code: nextPatientCode(patients),
-    sex: 'L',
-    ageGroup: AGE_GROUPS[0],
-    bloodPressure: '',
-    onStandard: false,
-    status: 'Terjadwal',
-    visitDate: getJakartaToday(),
-  }))
-  const [notice, setNotice] = useState<{ tone: 'ok' | 'bad'; text: string } | null>(null)
+interface FormState {
+  full_name: string
+  nik: string
+  gender: 'L' | 'P'
+  birth_date: string
+  phone_wa: string
+  address_rt_rw: string
+  status: Patient['status']
+  next_visit_date: string
+}
+
+const EMPTY_FORM: FormState = {
+  full_name: '',
+  nik: '',
+  gender: 'L',
+  birth_date: '',
+  phone_wa: '',
+  address_rt_rw: '',
+  status: 'aktif',
+  next_visit_date: '',
+}
+
+export function PatientForm({ patients, patient, onSave, onCancel }: PatientFormProps) {
+  const [form, setForm] = useState<FormState>(() =>
+    patient
+      ? {
+          full_name: patient.full_name,
+          nik: patient.nik ?? '',
+          gender: patient.gender,
+          birth_date: patient.birth_date ?? '',
+          phone_wa: patient.phone_wa ?? '',
+          address_rt_rw: patient.address_rt_rw ?? '',
+          status: patient.status,
+          next_visit_date: patient.next_visit_date ?? '',
+        }
+      : EMPTY_FORM,
+  )
+  const [notice, setNotice] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
 
   function updateField<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm(current => ({ ...current, [key]: value }))
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const result = validatePatientRow(
-      [form.code, form.sex, form.ageGroup, form.bloodPressure, form.onStandard ? 'Ya' : 'Belum', form.status, form.visitDate],
-      patients,
+    const existing = patient ? patients.filter(item => item.id !== patient.id) : patients
+    const result = validatePatientInput(
+      [
+        form.full_name,
+        form.nik,
+        form.gender,
+        form.birth_date,
+        form.phone_wa,
+        form.address_rt_rw,
+        form.status,
+        form.next_visit_date,
+      ],
+      existing,
     )
     if (!result.ok) {
-      setNotice({ tone: 'bad', text: result.error })
+      setNotice(result.error)
       return
     }
-    const next = [...patients, result.patient]
-    onSave(next)
-    setNotice({ tone: 'ok', text: `Pasien ${result.patient.code} ditambahkan.` })
-    setForm(current => ({ ...current, code: nextPatientCode(next), bloodPressure: '' }))
+
+    setIsSaving(true)
+    setNotice('')
+    try {
+      await onSave(result.patient, patient?.id)
+      onCancel()
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Data pasien gagal disimpan.')
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   return (
     <form className="card form-card" onSubmit={handleSubmit}>
-      <h3 className="ct">Tambah pasien</h3>
+      <h3 className="ct">{patient ? 'Ubah data pasien' : 'Tambah pasien'}</h3>
       <div className="formgrid">
         <div>
-          <label htmlFor="pf-code">Kode pasien</label>
-          <input id="pf-code" value={form.code} onChange={event => updateField('code', event.target.value)} />
-        </div>
-        <div>
-          <label htmlFor="pf-sex">L/P</label>
-          <select id="pf-sex" value={form.sex} onChange={event => updateField('sex', event.target.value as 'L' | 'P')}>
-            <option value="L">L</option>
-            <option value="P">P</option>
-          </select>
-        </div>
-        <div>
-          <label htmlFor="pf-age">Kelompok usia</label>
-          <select id="pf-age" value={form.ageGroup} onChange={event => updateField('ageGroup', event.target.value)}>
-            {AGE_GROUPS.map(group => (
-              <option key={group} value={group}>
-                {group}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="pf-td">Tekanan darah (mis. 150/90)</label>
+          <label htmlFor="patient-name">Nama lengkap</label>
           <input
-            id="pf-td"
-            placeholder="120/80"
-            value={form.bloodPressure}
-            onChange={event => updateField('bloodPressure', event.target.value)}
+            id="patient-name"
+            autoComplete="name"
+            required
+            maxLength={200}
+            value={form.full_name}
+            onChange={event => updateField('full_name', event.target.value)}
           />
         </div>
         <div>
-          <label htmlFor="pf-status">Status tindak lanjut</label>
+          <label htmlFor="patient-nik">NIK (opsional, 16 digit)</label>
+          <input
+            id="patient-nik"
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={16}
+            value={form.nik}
+            onChange={event => updateField('nik', event.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor="patient-gender">Jenis kelamin</label>
           <select
-            id="pf-status"
-            value={form.status}
-            onChange={event => updateField('status', event.target.value as Status)}
+            id="patient-gender"
+            value={form.gender}
+            onChange={event => updateField('gender', event.target.value as 'L' | 'P')}
           >
-            {STATUSES.map(status => (
-              <option key={status} value={status}>
-                {status}
-              </option>
-            ))}
+            <option value="L">Laki-laki</option>
+            <option value="P">Perempuan</option>
           </select>
         </div>
         <div>
-          <label htmlFor="pf-visit">Kunjungan berikut</label>
+          <label htmlFor="patient-birth-date">Tanggal lahir</label>
           <input
-            id="pf-visit"
+            id="patient-birth-date"
             type="date"
-            value={form.visitDate}
-            onChange={event => updateField('visitDate', event.target.value)}
+            value={form.birth_date}
+            onChange={event => updateField('birth_date', event.target.value)}
           />
         </div>
         <div>
-          <label htmlFor="pf-standard">Sesuai standar</label>
+          <label htmlFor="patient-phone">WhatsApp (format 628...)</label>
+          <input
+            id="patient-phone"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="62812xxxxxxxx"
+            value={form.phone_wa}
+            onChange={event => updateField('phone_wa', event.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor="patient-address">Alamat / RT-RW / Posyandu</label>
+          <input
+            id="patient-address"
+            value={form.address_rt_rw}
+            onChange={event => updateField('address_rt_rw', event.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor="patient-status">Status pasien</label>
           <select
-            id="pf-standard"
-            value={form.onStandard ? '1' : '0'}
-            onChange={event => updateField('onStandard', event.target.value === '1')}
+            id="patient-status"
+            value={form.status}
+            onChange={event => updateField('status', event.target.value as Patient['status'])}
           >
-            <option value="0">Belum</option>
-            <option value="1">Ya</option>
+            {PATIENT_STATUSES.map(status => (
+              <option key={status} value={status}>
+                {status.replaceAll('_', ' ')}
+              </option>
+            ))}
           </select>
+        </div>
+        <div>
+          <label htmlFor="patient-next-visit">Kunjungan berikutnya</label>
+          <input
+            id="patient-next-visit"
+            type="date"
+            value={form.next_visit_date}
+            onChange={event => updateField('next_visit_date', event.target.value)}
+          />
         </div>
       </div>
       <div className="actions">
-        <button className="btn" type="submit">
-          Simpan pasien
+        <button className="btn" type="submit" disabled={isSaving}>
+          {isSaving ? 'Menyimpan…' : patient ? 'Simpan perubahan' : 'Simpan pasien'}
+        </button>
+        <button className="btn outline" type="button" onClick={onCancel} disabled={isSaving}>
+          Batal
         </button>
       </div>
       {notice && (
-        <p className={notice.tone === 'ok' ? 'ok-t' : 'bad-t'} role="status">
-          {notice.text}
+        <p className="bad-t" role="alert">
+          {notice}
         </p>
       )}
     </form>

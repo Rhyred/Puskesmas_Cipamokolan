@@ -1,12 +1,10 @@
 import { ExternalLink, PlayCircle } from 'lucide-react'
-import { useState } from 'react'
 import { AccessibilityBar } from '../components/education/AccessibilityBar'
 import { BloodPressureCalculator } from '../components/education/BloodPressureCalculator'
 import { CoreEducationTabs } from '../components/education/CoreEducationTabs'
 import { GaramAsikHero } from '../components/education/GaramAsikHero'
 import { KaderMediaSection } from '../components/education/KaderMediaSection'
 import { Reveal } from '../components/motion/Reveal'
-import type { TextScale } from '../data/educationContent'
 import { useSpeechReader } from '../hooks/useSpeechReader'
 
 const EDUCATION_VIDEO_ID = 'kHY8paJcJo4'
@@ -18,11 +16,10 @@ function scrollToSection(id: string) {
 }
 
 export function EducationPage() {
-  const [textScale, setTextScale] = useState<TextScale>('md')
   const { isSupported, speakingId, toggleSpeak, stop } = useSpeechReader()
 
   return (
-    <div className={`ga-edu-root ga-scale-${textScale}`}>
+    <div className="ga-edu-root">
       <GaramAsikHero
         onScrollToCalculator={() => scrollToSection('cek-tensi')}
         onScrollToMaterials={() => scrollToSection('materi-inti')}
@@ -55,8 +52,6 @@ export function EducationPage() {
       </Reveal>
 
       <AccessibilityBar
-        textScale={textScale}
-        onChangeScale={setTextScale}
         isSpeaking={speakingId !== null}
         onStopSpeech={stop}
         ttsSupported={isSupported}

@@ -19,7 +19,6 @@ import { VideoCardGrid } from '../components/media/VideoCardGrid'
 import { VideoPlayerModal } from '../components/media/VideoPlayerModal'
 import { Collapse } from '../components/motion/Collapse'
 import { Reveal } from '../components/motion/Reveal'
-import type { TextScale } from '../data/educationContent'
 import { FALLBACK_MEDIA_ITEMS, type MediaItem, type MediaType } from '../data/mediaSeed'
 import { useSpeechReader } from '../hooks/useSpeechReader'
 import { getPublishedMedia } from '../services/mediaService'
@@ -34,7 +33,6 @@ const FILTER_TABS: { id: MediaFilter; label: string; icon: LucideIcon }[] = [
 ]
 
 export function MediaPage() {
-  const [textScale, setTextScale] = useState<TextScale>('md')
   const { isSupported, speakingId, stop } = useSpeechReader()
 
   const [items, setItems] = useState<MediaItem[]>(FALLBACK_MEDIA_ITEMS)
@@ -101,7 +99,7 @@ export function MediaPage() {
     spotlightVideo !== null && (filter === 'all' || filter === 'interactive_video') && !normalizedQuery
 
   return (
-    <div className={`ga-edu-root ga-scale-${textScale}`}>
+    <div className="ga-edu-root">
       <section className="ga-hero ga-media-hero" aria-labelledby="media-hero-title">
         <span className="ga-badge">
           <Sparkles size={16} aria-hidden="true" />
@@ -116,8 +114,6 @@ export function MediaPage() {
       </section>
 
       <AccessibilityBar
-        textScale={textScale}
-        onChangeScale={setTextScale}
         isSpeaking={speakingId !== null}
         onStopSpeech={stop}
         ttsSupported={isSupported}

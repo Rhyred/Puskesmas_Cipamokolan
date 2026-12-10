@@ -130,6 +130,18 @@ svg {
   padding: 28px 20px 56px;
 }
 
+.site-content {
+  zoom: 1;
+}
+
+.site-scale-sm {
+  zoom: 0.94;
+}
+
+.site-scale-lg {
+  zoom: 1.12;
+}
+
 /* Header */
 .topbar {
   position: sticky;
@@ -1495,6 +1507,70 @@ textarea:focus {
   background: var(--wa-deep);
 }
 
+.app-a11y-sidebar {
+  position: fixed;
+  top: 50%;
+  right: 12px;
+  z-index: 70;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 76px;
+  padding: 12px 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: var(--shadow);
+  transform: translateY(-50%);
+}
+
+.app-a11y-toggle {
+  display: none;
+}
+
+.app-a11y-panel {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.app-a11y-title {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.app-a11y-controls {
+  display: grid;
+  gap: 6px;
+}
+
+.app-a11y-button {
+  width: 52px;
+  min-height: 44px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.app-a11y-button:hover {
+  border-color: var(--green);
+  background: var(--mint);
+}
+
+.app-a11y-button.is-active {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
 /* Education interactive tools: Blood Pressure Calculator & Myth vs Fact Quiz */
 #cek-tensi,
 #materi-hipertensi,
@@ -2233,18 +2309,6 @@ textarea:focus {
   line-height: 1.7;
 }
 
-.ga-edu-root.ga-scale-sm {
-  --edu-body: 16px;
-}
-
-.ga-edu-root.ga-scale-md {
-  --edu-body: 18px;
-}
-
-.ga-edu-root.ga-scale-lg {
-  --edu-body: 20px;
-}
-
 .ga-edu-root .bp-lead,
 .ga-edu-root .bp-summary,
 .ga-edu-root .bp-steps li,
@@ -2395,63 +2459,15 @@ textarea:focus {
   color: var(--muted);
 }
 
-/* Accessibility Bar */
-.ga-a11y-bar {
+/* Speech status */
+.ga-a11y-status-bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
   padding: 14px 18px;
   margin-bottom: 22px;
   border-radius: 18px;
   background: var(--mint);
   border: 1.5px solid var(--line);
-}
-
-.ga-a11y-group {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.ga-a11y-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.ga-scale-buttons {
-  display: inline-flex;
-  gap: 8px;
-}
-
-.ga-scale-btn {
-  min-width: 48px;
-  min-height: 48px;
-  padding: 8px 14px;
-  border-radius: 12px;
-  border: 1.5px solid var(--green);
-  background: #fff;
-  color: var(--green-deep);
-  font: inherit;
-  font-size: 17px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease;
-}
-
-.ga-scale-btn:hover {
-  background: var(--mint-strong);
-}
-
-.ga-scale-btn.is-active {
-  background: var(--green);
-  color: #fff;
 }
 
 .ga-a11y-status {
@@ -3624,7 +3640,71 @@ textarea:focus {
 }
 
 /* Responsive */
+@media (min-width: 1101px) {
+  .site-content {
+    margin-right: 88px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .app-a11y-sidebar {
+    top: auto;
+    right: 12px;
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    width: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .app-a11y-toggle {
+    display: grid;
+    width: 52px;
+    height: 52px;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--green-deep);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+  }
+
+  .app-a11y-panel {
+    display: none;
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 10px);
+    min-width: 190px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: var(--shadow);
+  }
+
+  .app-a11y-sidebar.is-open .app-a11y-panel {
+    display: grid;
+  }
+
+  .app-a11y-controls {
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+
+  .app-a11y-button {
+    width: 100%;
+    min-height: 48px;
+  }
+}
+
 @media (max-width: 900px) {
+  .site-scale-lg {
+    zoom: 1.06;
+  }
+
   .hero,
   .svcgrid,
   .dgrid,
@@ -3670,6 +3750,41 @@ textarea:focus {
 }
 
 @media (max-width: 720px) {
+  .nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 10px 14px 8px;
+  }
+
+  .brand {
+    align-self: flex-start;
+  }
+
+  .navlinks {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 2px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .navlinks::-webkit-scrollbar {
+    display: none;
+  }
+
+  .navlinks a {
+    min-height: 44px;
+    padding: 10px;
+    white-space: nowrap;
+  }
+
+  .wrap {
+    padding: 20px 14px 44px;
+  }
+
   .grid,
   .bp-inputs,
   .myth-choices,
@@ -3713,6 +3828,12 @@ textarea:focus {
 
   .hb {
     grid-template-columns: 100px 1fr 30px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
   }
 }
 

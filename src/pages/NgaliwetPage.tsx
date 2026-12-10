@@ -1,21 +1,18 @@
 import { Soup, Square, Utensils, Volume2 } from 'lucide-react'
 import { motion } from 'motion/react'
-import { useState } from 'react'
 import { AccessibilityBar } from '../components/education/AccessibilityBar'
 import { Reveal } from '../components/motion/Reveal'
 import { FOOD_TIPS, NGALIWET_CLOSING_TEXT, NGALIWET_PLATE_PORTIONS } from '../data/content'
-import type { TextScale } from '../data/educationContent'
 import { useSpeechReader } from '../hooks/useSpeechReader'
 
 const PLATE_TTS_TEXT =
   'Aturan Piring Ngaliwet Aman Tensi. Isi 50 persen piring dengan lalapan dan sayur segar seperti timun, selada, kemangi, atau labu siam rebus. Isi 25 persen dengan nasi liwet aromatik tanpa penyedap berlebih. Dan isi 25 persen dengan lauk rendah garam seperti ikan bakar, ayam panggang, tahu, atau tempe. Ingat: ngaliwet sehat bukan menghilangkan kebersamaan, melainkan menjaga orang tersayang tetap sehat.'
 
 export function NgaliwetPage() {
-  const [textScale, setTextScale] = useState<TextScale>('md')
   const { isSupported, speakingId, toggleSpeak, stop } = useSpeechReader()
 
   return (
-    <div className={`ga-edu-root ga-scale-${textScale}`}>
+    <div className="ga-edu-root">
       <section className="ga-hero ga-ngaliwet-hero" aria-labelledby="ngaliwet-hero-title">
         <motion.span
           className="ga-badge"
@@ -49,8 +46,6 @@ export function NgaliwetPage() {
       </section>
 
       <AccessibilityBar
-        textScale={textScale}
-        onChangeScale={setTextScale}
         isSpeaking={speakingId !== null}
         onStopSpeech={stop}
         ttsSupported={isSupported}

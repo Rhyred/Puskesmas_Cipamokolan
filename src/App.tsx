@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
-import { useEffect, type ReactElement } from 'react'
+import { useEffect, useState, type ReactElement } from 'react'
+import { AccessibilitySidebar } from './components/layout/AccessibilitySidebar'
 import { SiteFooter } from './components/layout/SiteFooter'
 import { SiteHeader } from './components/layout/SiteHeader'
 import { WhatsAppFab } from './components/layout/WhatsAppFab'
@@ -13,6 +14,7 @@ import { MediaPage } from './pages/MediaPage'
 import { NgaliwetPage } from './pages/NgaliwetPage'
 import { QuizPage } from './pages/QuizPage'
 import { ServicePage } from './pages/ServicePage'
+import type { TextScale } from './data/educationContent'
 
 const PAGES: Record<PageId, () => ReactElement> = {
   home: HomePage,
@@ -28,6 +30,7 @@ const PAGES: Record<PageId, () => ReactElement> = {
 export default function App() {
   const page = useHashRoute()
   const PageView = PAGES[page]
+  const [textScale, setTextScale] = useState<TextScale>('md')
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -39,20 +42,23 @@ export default function App() {
         Lewati ke konten
       </a>
       <SiteHeader current={page} />
-      <main id="main" className="wrap">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={page}
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25, ease: 'easeOut' }}
-          >
-            <PageView />
-          </motion.div>
-        </AnimatePresence>
-      </main>
-      <SiteFooter />
+      <div className={`site-content site-scale-${textScale}`}>
+        <main id="main" className="wrap">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={page}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+            >
+              <PageView />
+            </motion.div>
+          </AnimatePresence>
+        </main>
+        <SiteFooter />
+      </div>
+      <AccessibilitySidebar textScale={textScale} onChangeScale={setTextScale} />
       <WhatsAppFab />
     </MotionConfig>
   )

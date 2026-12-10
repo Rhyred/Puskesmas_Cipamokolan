@@ -1,48 +1,22 @@
 import { Download } from 'lucide-react'
-import { MONTHLY_HISTORY } from '../../data/seed'
 import { downloadCsv } from '../../lib/csv'
-import { formatMonthId, getJakartaToday } from '../../lib/dates'
-import { percentOf, summarizePatients, type Patient } from '../../lib/patients'
-
-interface RecapRow {
-  label: string
-  target: number
-  onStandard: number
-  controlled: number
-}
+import { formatMonthId } from '../../lib/dates'
+import { percentOf, type PatientMonthlyRecap } from '../../lib/patients'
 
 interface RecapPanelProps {
-  patients: Patient[]
+  monthlyRecap: PatientMonthlyRecap[]
 }
 
-export function RecapPanel({ patients }: RecapPanelProps) {
-  const today = getJakartaToday()
-  const summary = summarizePatients(patients)
-  const rows: RecapRow[] = [
-    ...MONTHLY_HISTORY.map(record => ({
-      label: `${record.month} ${record.year}`,
-      target: record.target,
-      onStandard: record.onStandard,
-      controlled: record.controlled,
-    })),
-    {
-      label: `${formatMonthId(today)} ${today.slice(0, 4)} (berjalan)`,
-      target: summary.total,
-      onStandard: summary.onStandard,
-      controlled: summary.controlled,
-    },
-  ]
-
+export function RecapPanel({ monthlyRecap }: RecapPanelProps) {
   function exportRecap() {
     downloadCsv('rekap-monitoring.csv', [
-      ['Bulan', 'Sasaran', 'Dilayani sesuai standar', 'Belum', 'Capaian (%)', 'TD terkendali'],
-      ...rows.map(row => [
-        row.label,
-        row.target,
-        row.onStandard,
-        row.target - row.onStandard,
-        percentOf(row.onStandard, row.target),
-        row.controlled,
+      ['Bulan', 'Pasien diperiksa', 'Memenuhi SPM', 'Capaian dari pasien diperiksa (%)', 'TD terkendali'],
+      ...monthlyRecap.map(row => [
+        `${formatMonthId(row.month)} ${row.month.slice(0, 4)}`,
+        row.patients_examined,
+        row.patients_on_standard,
+        percentOf(row.patients_on_standard, row.patients_examined),
+        row.patients_controlled,
       ]),
     ])
   }
@@ -53,39 +27,45 @@ export function RecapPanel({ patients }: RecapPanelProps) {
         Rekapitulasi monitoring
       </h2>
       <p className="muted">
-        Rekap bulanan jumlah sasaran, pelayanan sesuai standar, dan tekanan darah terkendali (kurang dari 140/90
-        mmHg). Bulan berjalan dihitung dari data di dashboard.
+        Rekap dihitung dari riwayat pemeriksaan. Capaian adalah bagian dari pasien yang diperiksa pada bulan itu dan
+        memiliki pemeriksaan dengan obat serta edukasi tercatat. Tekanan darah terkendali dihitung dari pemeriksaan
+        terakhir setiap pasien pada bulan tersebut (sistolik &lt;140 dan diastolik &lt;90 mmHg).
       </p>
       <div className="actions">
-        <button className="btn outline" type="button" onClick={exportRecap}>
+        <button className="btn outline" type="button" onClick={exportRecap} disabled={monthlyRecap.length === 0}>
           <Download size={16} aria-hidden="true" />
           Unduh rekap (CSV)
         </button>
       </div>
       <div className="tablewrap">
         <table>
-          <caption className="sr-only">Rekap monitoring bulanan</caption>
+          <caption className="sr-only">Rekap monitoring bulanan dari riwayat pemeriksaan</caption>
           <thead>
             <tr>
               <th scope="col">Bulan</th>
-              <th scope="col">Sasaran</th>
-              <th scope="col">Dilayani sesuai standar</th>
-              <th scope="col">Belum</th>
+              <th scope="col">Pasien diperiksa</th>
+              <th scope="col">Memenuhi SPM</th>
+              <th scope="col">Belum memenuhi</th>
               <th scope="col">Capaian</th>
               <th scope="col">TD terkendali</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, index) => (
-              <tr key={row.label} className={index === rows.length - 1 ? 'cur' : undefined}>
-                <td>{row.label}</td>
-                <td>{row.target}</td>
-                <td>{row.onStandard}</td>
-                <td>{row.target - row.onStandard}</td>
-                <td>{percentOf(row.onStandard, row.target)}%</td>
-                <td>{row.controlled}</td>
+            {monthlyRecap.map(row => (
+              <tr key={row.month}>
+                <td>{formatMonthId(row.month)} {row.month.slice(0, 4)}</td>
+                <td>{row.patients_examined}</td>
+                <td>{row.patients_on_standard}</td>
+                <td>{row.patients_examined - row.patients_on_standard}</td>
+                <td>{percentOf(row.patients_on_standard, row.patients_examined)}%</td>
+                <td>{row.patients_controlled}</td>
               </tr>
             ))}
+            {monthlyRecap.length === 0 && (
+              <tr>
+                <td colSpan={6}>Belum ada riwayat pemeriksaan.</td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>

@@ -1,44 +1,34 @@
 import useSWR, { mutate } from 'swr'
-import { SEED_PATIENTS } from '../data/seed'
-import { isPatientList, type Patient } from '../lib/patients'
+import type { Patient, PatientMonthlyRecap } from '../lib/patients'
+import { getPatientMonthlyRecap, getPatients } from '../services/patientService'
 
-const PATIENTS_KEY = 'ph_patients'
+const patientsKey = (userId: string) => `admin-patients:${userId}`
 
-function readStoredPatients(): Patient[] {
-  try {
-    const raw = window.localStorage.getItem(PATIENTS_KEY)
-    if (!raw) return SEED_PATIENTS
-    const parsed: unknown = JSON.parse(raw)
-    return isPatientList(parsed) ? parsed : SEED_PATIENTS
-  } catch {
-    return SEED_PATIENTS
-  }
-}
-
-export function usePatients(): Patient[] {
-  const { data } = useSWR(PATIENTS_KEY, readStoredPatients, {
-    fallbackData: SEED_PATIENTS,
-    revalidateOnFocus: false,
-    revalidateOnReconnect: false,
-    revalidateIfStale: false,
+export function usePatients(userId: string) {
+  const { data, error, isLoading, mutate: revalidate } = useSWR<Patient[]>(patientsKey(userId), getPatients, {
+    revalidateOnFocus: true,
+    revalidateOnReconnect: true,
   })
-  return data
-}
 
-export function savePatients(patients: Patient[]): void {
-  void mutate(PATIENTS_KEY, patients, { revalidate: false })
-  try {
-    window.localStorage.setItem(PATIENTS_KEY, JSON.stringify(patients))
-  } catch {
-    // Storage can be full or disabled; the in-memory SWR cache still reflects the change.
+  return {
+    patients: data ?? [],
+    error: error as Error | undefined,
+    isLoading,
+    refresh: () => revalidate(),
   }
 }
 
-export function resetPatients(): void {
-  try {
-    window.localStorage.removeItem(PATIENTS_KEY)
-  } catch {
-    // Nothing persisted to clear when storage is unavailable.
-  }
-  void mutate(PATIENTS_KEY, SEED_PATIENTS, { revalidate: false })
+export function usePatientMonthlyRecap(userId: string) {
+  const { data, error, isLoading, mutate: revalidate } = useSWR<PatientMonthlyRecap[]>(
+    `admin-monthly-recap:${userId}`,
+    getPatientMonthlyRecap,
+    { revalidateOnFocus: true, revalidateOnReconnect: true },
+  )
+
+  return { monthlyRecap: data ?? [], error: error as Error | undefined, isLoading, refresh: () => revalidate() }
+}
+
+export function clearPatientCache(userId: string): void {
+  void mutate(patientsKey(userId), undefined, { revalidate: false })
+  void mutate(`admin-monthly-recap:${userId}`, undefined, { revalidate: false })
 }

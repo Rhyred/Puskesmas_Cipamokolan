@@ -1,25 +1,35 @@
 import { motion } from 'motion/react'
 import { useId, useState, type FormEvent } from 'react'
+import { supabase } from '../../lib/supabase'
 
-const DEMO_PASSWORD = 'demo123'
-
-interface AdminLoginProps {
-  onSuccess: () => void
-}
-
-export function AdminLogin({ onSuccess }: AdminLoginProps) {
+export function AdminLogin() {
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
-  const inputId = useId()
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const emailId = useId()
+  const passwordId = useId()
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (password !== DEMO_PASSWORD) {
-      setError('Kata sandi demo belum tepat.')
+    setError('')
+    if (!supabase) {
+      setError('Supabase belum dikonfigurasi. Hubungi administrator aplikasi.')
       return
     }
-    setError('')
-    onSuccess()
+
+    setIsSubmitting(true)
+    try {
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      })
+      if (signInError) setError(`Gagal masuk: ${signInError.message}`)
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Tidak dapat menghubungi layanan autentikasi.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -30,23 +40,34 @@ export function AdminLogin({ onSuccess }: AdminLoginProps) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
     >
-      <h2 className="ct">Masuk demo petugas</h2>
-      <p className="muted">
-        Gunakan kata sandi demo: <b>demo123</b>
-      </p>
+      <h2 className="ct">Masuk petugas</h2>
+      <p className="muted">Gunakan akun petugas yang telah dibuat oleh administrator Supabase.</p>
       <div className="field">
-        <label htmlFor={inputId}>Kata sandi demo</label>
+        <label htmlFor={emailId}>Email</label>
         <input
-          id={inputId}
-          type="password"
-          autoComplete="off"
-          value={password}
-          onChange={event => setPassword(event.target.value)}
-          placeholder="Masukkan kata sandi demo"
+          id={emailId}
+          type="email"
+          autoComplete="username"
+          required
+          value={email}
+          onChange={event => setEmail(event.target.value)}
+          placeholder="nama@puskesmas.go.id"
         />
       </div>
-      <button className="btn" type="submit">
-        Masuk dashboard
+      <div className="field">
+        <label htmlFor={passwordId}>Kata sandi</label>
+        <input
+          id={passwordId}
+          type="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={event => setPassword(event.target.value)}
+          placeholder="Masukkan kata sandi"
+        />
+      </div>
+      <button className="btn" type="submit" disabled={isSubmitting}>
+        {isSubmitting ? 'Memeriksa akun…' : 'Masuk dashboard'}
       </button>
       {error && (
         <p className="bad-t" role="alert">

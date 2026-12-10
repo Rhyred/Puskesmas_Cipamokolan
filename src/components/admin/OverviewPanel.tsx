@@ -1,31 +1,56 @@
 import { motion } from 'motion/react'
-import { MONTHLY_HISTORY } from '../../data/seed'
 import { daysBetween, describeRelativeDays, formatDateId, formatMonthId, getJakartaToday, reminderDateFor } from '../../lib/dates'
-import { percentOf, STATUSES, summarizePatients, type Patient, type Status } from '../../lib/patients'
+import {
+  formatPatientStatus,
+  PATIENT_STATUSES,
+  percentOf,
+  summarizePatients,
+  type Patient,
+  type PatientMonthlyRecap,
+  type PatientStatus,
+} from '../../lib/patients'
 import { CountUp } from '../motion/CountUp'
 import { TrendChart } from './TrendChart'
 
-const STATUS_COLOR: Record<Status, string> = {
-  Terjadwal: '#153b6e',
-  'Perlu dihubungi': '#e05212',
-  Dirujuk: '#b5473d',
-  Selesai: '#0e7f94',
+const STATUS_COLOR: Record<PatientStatus, string> = {
+  aktif: '#153b6e',
+  perlu_tindak_lanjut: '#e05212',
+  meninggal: '#64748b',
+  pindah: '#94a3b8',
 }
 
 interface OverviewPanelProps {
   patients: Patient[]
+  monthlyRecap: PatientMonthlyRecap[]
 }
 
-export function OverviewPanel({ patients }: OverviewPanelProps) {
+export function OverviewPanel({ patients, monthlyRecap }: OverviewPanelProps) {
   const today = getJakartaToday()
   const summary = summarizePatients(patients)
+  const currentMonth = today.slice(0, 7)
+  const currentMonthRecap = monthlyRecap.find(record => record.month.slice(0, 7) === currentMonth)
   const trend = [
-    ...MONTHLY_HISTORY.map(record => ({ label: record.month, value: percentOf(record.onStandard, record.target) })),
-    { label: formatMonthId(today), value: summary.percentOnStandard },
+    ...monthlyRecap
+      .filter(record => record.month.slice(0, 7) !== currentMonth)
+      .map(record => ({
+        label: formatMonthId(record.month),
+        value: percentOf(record.patients_on_standard, record.patients_examined),
+      })),
+    {
+      label: formatMonthId(today),
+      value: currentMonthRecap
+        ? percentOf(currentMonthRecap.patients_on_standard, currentMonthRecap.patients_examined)
+        : summary.percentOnStandard,
+    },
   ]
   const upcoming = patients
-    .filter(patient => patient.status !== 'Selesai')
-    .sort((a, b) => reminderDateFor(a.visitDate).localeCompare(reminderDateFor(b.visitDate)))
+    .filter(
+      patient =>
+        patient.next_visit_date &&
+        patient.status !== 'meninggal' &&
+        patient.status !== 'pindah',
+    )
+    .sort((a, b) => (a.next_visit_date ?? '').localeCompare(b.next_visit_date ?? ''))
     .slice(0, 4)
 
   return (
@@ -34,8 +59,7 @@ export function OverviewPanel({ patients }: OverviewPanelProps) {
         Ringkasan pelayanan
       </h2>
       <p className="muted">
-        Hari ini: <b>{formatDateId(today)}</b> · data tersimpan di browser perangkat ini dan hanya memakai kode
-        identifikasi.
+        Hari ini: <b>{formatDateId(today)}</b> · diperbarui dari data Supabase.
       </p>
 
       <div className="kpis">
@@ -43,19 +67,19 @@ export function OverviewPanel({ patients }: OverviewPanelProps) {
           <b>
             <CountUp value={summary.total} />
           </b>
-          <span>Pasien sasaran</span>
+          <span>Pasien aktif sasaran</span>
         </div>
         <div className="kpi g">
           <b>
             <CountUp value={summary.onStandard} />
           </b>
-          <span>Sudah dilayani sesuai standar</span>
+          <span>Sesuai standar bulan ini</span>
         </div>
         <div className="kpi o">
           <b>
             <CountUp value={summary.pendingStandard} />
           </b>
-          <span>Belum sesuai standar</span>
+          <span>Belum sesuai standar bulan ini</span>
         </div>
         <div className="kpi r">
           <b>
@@ -66,11 +90,11 @@ export function OverviewPanel({ patients }: OverviewPanelProps) {
       </div>
 
       <div className="card capaian">
-        <h3 className="ct">Capaian pelayanan sesuai standar</h3>
+        <h3 className="ct">Pasien aktif yang dilayani sesuai standar bulan ini</h3>
         <div
           className="bar"
           role="progressbar"
-          aria-label="Capaian pelayanan sesuai standar"
+          aria-label="Capaian pasien aktif yang dilayani sesuai standar"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={summary.percentOnStandard}
@@ -85,29 +109,29 @@ export function OverviewPanel({ patients }: OverviewPanelProps) {
           <b>
             {summary.percentOnStandard}% ({summary.onStandard}/{summary.total})
           </b>{' '}
-          dari pasien sasaran sudah mendapat pelayanan sesuai standar bulan ini.
+          pasien aktif memiliki pemeriksaan bulan ini dengan obat dan edukasi tercatat.
         </span>
       </div>
 
       <div className="dgrid">
         <div className="card">
-          <h3 className="ct">Grafik perkembangan capaian</h3>
-          <p className="muted">Persentase pasien dilayani sesuai standar per bulan</p>
+          <h3 className="ct">Rekap pelayanan bulanan</h3>
+          <p className="muted">Persentase pasien yang diperiksa bulan tersebut dan memenuhi SPM.</p>
           <TrendChart points={trend} />
         </div>
 
         <div className="card">
-          <h3 className="ct">Status tindak lanjut</h3>
-          {STATUSES.map((status, index) => {
+          <h3 className="ct">Status pasien</h3>
+          {PATIENT_STATUSES.map((status, index) => {
             const count = patients.filter(patient => patient.status === status).length
             return (
               <div className="hb" key={status}>
-                <span>{status}</span>
+                <span>{formatPatientStatus(status)}</span>
                 <div>
                   <motion.i
                     style={{ background: STATUS_COLOR[status] }}
                     initial={{ width: 0 }}
-                    animate={{ width: `${percentOf(count, summary.total)}%` }}
+                    animate={{ width: `${percentOf(count, patients.length)}%` }}
                     transition={{ duration: 0.8, delay: index * 0.1 }}
                   />
                 </div>
@@ -116,18 +140,21 @@ export function OverviewPanel({ patients }: OverviewPanelProps) {
             )
           })}
 
-          <h3 className="ct upcoming-title">Pengingat terdekat</h3>
+          <h3 className="ct upcoming-title">Kunjungan terdekat</h3>
           <ul className="mini">
             {upcoming.map(patient => (
-              <li key={patient.code}>
+              <li key={patient.id}>
                 <span>
-                  <code className="id">{patient.code}</code> kunjungan {formatDateId(patient.visitDate)}
+                  {patient.full_name} · {formatDateId(patient.next_visit_date ?? '')}
                 </span>
                 <span className="muted">
-                  {describeRelativeDays(daysBetween(today, reminderDateFor(patient.visitDate)))}
+                  {describeRelativeDays(daysBetween(today, patient.next_visit_date ?? today))}
+                  {' · pengingat '}
+                  {formatDateId(reminderDateFor(patient.next_visit_date ?? today))}
                 </span>
               </li>
             ))}
+            {upcoming.length === 0 && <li className="muted">Belum ada jadwal kunjungan.</li>}
           </ul>
         </div>
       </div>
