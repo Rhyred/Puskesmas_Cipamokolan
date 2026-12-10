@@ -6,6 +6,10 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 3000,
+    allowedHosts: [
+      'sb-7ir6kgwhkjem.vercel.run',
+      '.vercel.run', // optional: covers dynamic v0 preview subdomains
+    ],
   },
   preview: {
     host: '0.0.0.0',
