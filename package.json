@@ -15,6 +15,7 @@
     "@vercel/analytics": "^1.6.1",
     "lucide-react": "^1.89.0",
     "motion": "^12.23.0",
+    "pnpm": "^12.28.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "swr": "^2.3.0"
