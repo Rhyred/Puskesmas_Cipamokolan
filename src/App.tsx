@@ -35,25 +35,27 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <a className="skip-link" href="#main">
-        Lewati ke konten
-      </a>
-      <SiteHeader current={page} />
-      <main id="main" className="wrap">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={page}
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25, ease: 'easeOut' }}
-          >
-            <PageView />
-          </motion.div>
-        </AnimatePresence>
-      </main>
-      <SiteFooter />
-      <WhatsAppFab />
+      <div className={page === 'home' ? 'theme-home' : undefined}>
+        <a className="skip-link" href="#main">
+          Lewati ke konten
+        </a>
+        <SiteHeader current={page} />
+        <main id="main" className="wrap">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={page}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+            >
+              <PageView />
+            </motion.div>
+          </AnimatePresence>
+        </main>
+        <SiteFooter />
+        <WhatsAppFab />
+      </div>
     </MotionConfig>
   )
 }
