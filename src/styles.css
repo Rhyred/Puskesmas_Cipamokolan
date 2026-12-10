@@ -123,25 +123,39 @@ svg {
   padding: 28px 20px 56px;
 }
 
-/* Header */
+/* Header: transparent at the top, becomes a floating panel once the page scrolls */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
 }
 
 .nav {
-  max-width: 1100px;
+  max-width: 1200px;
+  height: 80px;
   margin: 0 auto;
-  padding: 12px 20px;
+  padding: 0 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  flex-wrap: wrap;
+  transition:
+    height 0.5s ease,
+    margin 0.5s ease,
+    width 0.5s ease,
+    background-color 0.5s ease,
+    border-color 0.5s ease,
+    box-shadow 0.5s ease;
+}
+
+.topbar.is-scrolled .nav {
+  width: calc(100% - 32px);
+  height: 60px;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--page) 88%, transparent);
+  box-shadow: var(--shadow);
 }
 
 .brand {
@@ -175,7 +189,7 @@ svg {
 .navlinks {
   list-style: none;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 4px;
   margin: 0;
   padding: 0;
@@ -184,6 +198,7 @@ svg {
 .navlinks a {
   position: relative;
   display: inline-block;
+  white-space: nowrap;
   padding: 8px 12px;
   border-radius: 10px;
   text-decoration: none;
@@ -211,6 +226,83 @@ svg {
 .nav-label {
   position: relative;
   z-index: 1;
+}
+
+.navlinks a::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+
+.navlinks a:hover::after {
+  transform: scaleX(1);
+}
+
+.menu-toggle {
+  display: none;
+}
+
+@media (max-width: 1180px) {
+  .menu-toggle {
+    position: relative;
+    z-index: 2;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .navlinks {
+    display: none;
+  }
+
+  .navlinks.is-open {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    margin: 0;
+    padding: 96px 28px 40px;
+    background: var(--page);
+    animation: menu-in 0.35s ease both;
+  }
+
+  .navlinks.is-open a {
+    padding: 4px 0;
+    font-family: var(--font-display);
+    font-size: clamp(36px, 9vw, 52px);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .navlinks.is-open a::after,
+  .navlinks.is-open .nav-pill {
+    display: none;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* Buttons */
@@ -3605,11 +3697,6 @@ body:has(.theme-home) {
 .theme-home .skip-link {
   background: var(--ink);
   color: var(--page);
-}
-
-.theme-home .topbar {
-  background: oklch(0.06 0.008 260 / 0.8);
-  border-bottom-color: var(--line);
 }
 
 .theme-home .brandmark {
