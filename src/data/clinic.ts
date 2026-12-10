@@ -51,3 +51,10 @@ export const SCHEDULE_ROWS: ScheduleRow[] = [
   { dayIndex: 6, label: 'Sabtu', hours: '07.30 – 12.00' },
   { dayIndex: 0, label: 'Minggu', hours: 'Tutup' },
 ]
+
+export const REGISTRATION_SCHEDULE = [
+  { label: 'Senin–Kamis', hours: '07.30–12.00' },
+  { label: 'Jumat–Sabtu', hours: '07.30–11.00' },
+] as const
+
+export const GROUP_EXERCISE_SCHEDULE = 'Minggu ke-3 setiap bulan, hari Selasa, pukul 07.00–08.00'

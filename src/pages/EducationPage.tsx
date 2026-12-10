@@ -28,14 +28,6 @@ export function EducationPage() {
         onScrollToMaterials={() => scrollToSection('materi-inti')}
       />
 
-      <AccessibilityBar
-        textScale={textScale}
-        onChangeScale={setTextScale}
-        isSpeaking={speakingId !== null}
-        onStopSpeech={stop}
-        ttsSupported={isSupported}
-      />
-
       <Reveal className="card ga-video-card">
         <div className="edu-video-bar">
           <span className="edu-video-pill">
@@ -61,6 +53,14 @@ export function EducationPage() {
           mengaktifkan suara.
         </p>
       </Reveal>
+
+      <AccessibilityBar
+        textScale={textScale}
+        onChangeScale={setTextScale}
+        isSpeaking={speakingId !== null}
+        onStopSpeech={stop}
+        ttsSupported={isSupported}
+      />
 
       <Reveal className="section-block ga-block">
         <CoreEducationTabs speakingId={speakingId} ttsSupported={isSupported} onToggleSpeak={toggleSpeak} />

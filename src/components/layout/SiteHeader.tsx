@@ -1,4 +1,3 @@
-import { HeartPulse } from 'lucide-react'
 import { motion } from 'motion/react'
 import { CLINIC } from '../../data/clinic'
 import { NAV_ITEMS, type PageId } from '../../lib/pages'
@@ -13,7 +12,7 @@ export function SiteHeader({ current }: SiteHeaderProps) {
       <nav className="nav" aria-label="Menu utama">
         <a className="brand" href="#home" aria-label={`${CLINIC.brandName}, ke beranda`}>
           <span className="brandmark" aria-hidden="true">
-            <HeartPulse size={22} />
+            <img src="/logo-header.jfif" alt="" />
           </span>
           <span>
             {CLINIC.brandName}

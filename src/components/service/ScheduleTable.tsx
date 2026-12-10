@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { SCHEDULE_ROWS } from '../../data/clinic'
+import { GROUP_EXERCISE_SCHEDULE, REGISTRATION_SCHEDULE, SCHEDULE_ROWS } from '../../data/clinic'
 
 const CLOSED_LABEL = 'Tutup'
 
@@ -9,7 +9,7 @@ interface ScheduleTableProps {
 
 export function ScheduleTable({ today }: ScheduleTableProps) {
   return (
-    <>
+    <section className="card schedule-card" aria-label="Jadwal pelayanan dan kegiatan">
       <div className="tablewrap">
         <table>
           <caption className="sr-only">Jam pelayanan Puskesmas per hari</caption>
@@ -42,6 +42,22 @@ export function ScheduleTable({ today }: ScheduleTableProps) {
       <p className="muted">
         Waktu setempat (WIB). Jadwal dapat berubah pada hari libur; konfirmasi lewat WhatsApp bila perlu.
       </p>
-    </>
+      <div className="schedule-extras">
+        <section className="schedule-note" aria-labelledby="registration-schedule-title">
+          <h3 id="registration-schedule-title">Jadwal pendaftaran</h3>
+          {REGISTRATION_SCHEDULE.map(row => (
+            <p key={row.label}>
+              <strong>{row.label}</strong>
+              <br />
+              {row.hours}
+            </p>
+          ))}
+        </section>
+        <section className="schedule-note" aria-labelledby="group-exercise-schedule-title">
+          <h3 id="group-exercise-schedule-title">Jadwal senam</h3>
+          <p>{GROUP_EXERCISE_SCHEDULE}</p>
+        </section>
+      </div>
+    </section>
   )
 }

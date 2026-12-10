@@ -34,23 +34,25 @@ interface CalculationResult {
 }
 
 const SPECTRUM_SEGMENTS: { level: BloodPressureLevel; shortLabel: string; range: string }[] = [
-  { level: 'normal', shortLabel: 'Normal', range: '<120/80' },
-  { level: 'prehypertension', shortLabel: 'Waspada', range: '120–139' },
-  { level: 'stage1', shortLabel: 'Tk. 1', range: '140–159' },
-  { level: 'stage2', shortLabel: 'Tk. 2', range: '≥160' },
-  { level: 'crisis', shortLabel: 'Krisis', range: '≥180' },
+  { level: 'optimal', shortLabel: 'Optimal', range: '<120 / <80' },
+  { level: 'normal', shortLabel: 'Normal', range: '120–129 / 80–84' },
+  { level: 'high-normal', shortLabel: 'Normal tinggi', range: '130–139 / 85–89' },
+  { level: 'stage1', shortLabel: 'Tahap 1', range: '140–159 / 90–99' },
+  { level: 'stage2', shortLabel: 'Tahap 2', range: '160–179 / 100–109' },
+  { level: 'stage3', shortLabel: 'Tahap 3', range: '≥180 / ≥110' },
 ]
 
 function renderStatusIcon(level: BloodPressureLevel) {
   switch (level) {
-    case 'crisis':
+    case 'stage3':
       return <ShieldAlert size={26} aria-hidden="true" />
     case 'stage2':
     case 'stage1':
       return <AlertCircle size={24} aria-hidden="true" />
-    case 'prehypertension':
+    case 'high-normal':
       return <Info size={24} aria-hidden="true" />
     case 'normal':
+    case 'optimal':
       return <CheckCircle2 size={24} aria-hidden="true" />
   }
 }
@@ -132,8 +134,8 @@ export function BloodPressureCalculator() {
         Cek Tensi Mandiri GARAM-ASIK
       </h2>
       <p className="bp-lead">
-        Masukkan hasil pengukuran tensi Anda untuk mengetahui kategori tekanan darah sesuai standar Kemenkes RI /
-        JNC-8 beserta saran langkah berikutnya.
+        Masukkan angka sistolik (atas) dan diastolik (bawah) untuk mengetahui kategori tekanan darah beserta saran
+        langkah berikutnya. Jika keduanya berada di kategori berbeda, hasil mengikuti kategori yang lebih tinggi.
       </p>
 
       <form onSubmit={handleSubmit} noValidate>

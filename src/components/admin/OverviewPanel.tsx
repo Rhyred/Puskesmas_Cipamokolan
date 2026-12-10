@@ -6,10 +6,10 @@ import { CountUp } from '../motion/CountUp'
 import { TrendChart } from './TrendChart'
 
 const STATUS_COLOR: Record<Status, string> = {
-  Terjadwal: '#4a86c9',
-  'Perlu dihubungi': '#f3a65a',
-  Dirujuk: '#c85d54',
-  Selesai: '#21866a',
+  Terjadwal: '#153b6e',
+  'Perlu dihubungi': '#e05212',
+  Dirujuk: '#b5473d',
+  Selesai: '#0e7f94',
 }
 
 interface OverviewPanelProps {

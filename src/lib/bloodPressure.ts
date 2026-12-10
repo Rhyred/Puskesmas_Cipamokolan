@@ -5,7 +5,7 @@ export const SYSTOLIC_MAX = 300
 export const DIASTOLIC_MIN = 30
 export const DIASTOLIC_MAX = 200
 
-export type BloodPressureLevel = 'crisis' | 'stage2' | 'stage1' | 'prehypertension' | 'normal'
+export type BloodPressureLevel = 'stage3' | 'stage2' | 'stage1' | 'high-normal' | 'normal' | 'optimal'
 
 export interface BloodPressureClassification {
   level: BloodPressureLevel
@@ -27,11 +27,11 @@ export type ValidationResult =
   | { ok: false; errors: ValidationErrors }
 
 const CLASSIFICATION_DETAILS: Record<BloodPressureLevel, Omit<BloodPressureClassification, 'hasLowReadingNote'>> = {
-  crisis: {
-    level: 'crisis',
-    label: 'Krisis Hipertensi (Bahaya)',
+  stage3: {
+    level: 'stage3',
+    label: 'Hipertensi Tahap 3',
     summary:
-      'Tekanan darah berada pada tingkat sangat tinggi atau disertai keluhan berat yang berisiko membahayakan organ penting seperti jantung, otak, dan ginjal.',
+      'Tekanan darah berada pada tingkat sangat tinggi dan berisiko membahayakan organ penting seperti jantung, otak, dan ginjal.',
     advice: 'Segera ke IGD atau Puskesmas terdekat sekarang juga.',
     steps: [
       'Jangan menunggu keluhan mereda sendiri atau menunda ke fasilitas kesehatan.',
@@ -42,7 +42,7 @@ const CLASSIFICATION_DETAILS: Record<BloodPressureLevel, Omit<BloodPressureClass
   },
   stage2: {
     level: 'stage2',
-    label: 'Hipertensi Tingkat 2',
+    label: 'Hipertensi Tahap 2',
     summary:
       'Tekanan darah tergolong tinggi dan memerlukan penanganan serta evaluasi dokter secara teratur agar tidak menimbulkan komplikasi.',
     advice: 'Segera periksa ke dokter Puskesmas untuk evaluasi dan pengobatan rutin.',
@@ -55,7 +55,7 @@ const CLASSIFICATION_DETAILS: Record<BloodPressureLevel, Omit<BloodPressureClass
   },
   stage1: {
     level: 'stage1',
-    label: 'Hipertensi Tingkat 1',
+    label: 'Hipertensi Tahap 1',
     summary:
       'Tekanan darah sudah melewati batas normal. Kondisi ini sering tidak terasa, namun perlu dikendalikan sejak dini.',
     advice: 'Konsultasikan ke Puskesmas, kurangi garam (maks. 1 sdt/hari), dan rutin kontrol.',
@@ -66,12 +66,12 @@ const CLASSIFICATION_DETAILS: Record<BloodPressureLevel, Omit<BloodPressureClass
     ],
     isEmergency: false,
   },
-  prehypertension: {
-    level: 'prehypertension',
-    label: 'Pra-Hipertensi (Waspada)',
+  'high-normal': {
+    level: 'high-normal',
+    label: 'Normal tinggi',
     summary:
-      'Tekanan darah mulai mendekati batas tinggi. Ini adalah sinyal awal agar Anda mulai menjaga pola makan dan gaya hidup.',
-    advice: 'Mulai terapkan pola hidup CERDIK dan batasi makanan asin/gorengan.',
+      'Tekanan darah berada di atas rentang normal. Mulai jaga pola makan dan gaya hidup serta pantau secara berkala.',
+    advice: 'Terapkan pola hidup CERDIK dan batasi makanan asin atau gorengan.',
     steps: [
       'Terapkan pola hidup CERDIK: Cek kesehatan rutin, Enyahkan asap rokok, Rajin aktivitas fisik, Diet seimbang, Istirahat cukup, Kelola stres.',
       'Kurangi makanan tinggi garam, santan kental, gorengan, dan minuman manis.',
@@ -82,6 +82,19 @@ const CLASSIFICATION_DETAILS: Record<BloodPressureLevel, Omit<BloodPressureClass
   normal: {
     level: 'normal',
     label: 'Normal',
+    summary:
+      'Tekanan darah berada dalam rentang normal. Teruskan kebiasaan baik agar kondisi pembuluh darah tetap terjaga.',
+    advice: 'Pertahankan gaya hidup sehat dan cek tensi berkala minimal 1 bulan sekali.',
+    steps: [
+      'Tetap batasi garam secukupnya serta perbanyak sayur dan buah setiap hari.',
+      'Pertahankan tidur cukup, kelola stres, dan aktif bergerak minimal 30 menit per hari.',
+      'Lakukan pemeriksaan tekanan darah secara berkala minimal sebulan sekali.',
+    ],
+    isEmergency: false,
+  },
+  optimal: {
+    level: 'optimal',
+    label: 'Optimal',
     summary:
       'Tekanan darah Anda berada dalam rentang sehat. Teruskan kebiasaan baik agar kondisi pembuluh darah tetap terjaga.',
     advice: 'Pertahankan gaya hidup sehat dan cek tensi berkala minimal 1 bulan sekali.',
@@ -121,34 +134,36 @@ export function validateBloodPressureInput(systolicRaw: string, diastolicRaw: st
   return { ok: true, systolic, diastolic }
 }
 
-/** Classifies blood pressure per Kemenkes RI / JNC-8, always picking the highest-risk tier. */
+/** Classifies blood pressure using both readings and always picks the higher-risk tier. */
 export function classifyBloodPressure(
   systolic: number,
   diastolic: number,
   hasSevereSymptoms: boolean,
 ): BloodPressureClassification {
   let level: BloodPressureLevel
-  if (systolic >= 180 || diastolic >= 120 || hasSevereSymptoms) {
-    level = 'crisis'
+  if (systolic >= 180 || diastolic >= 110 || hasSevereSymptoms) {
+    level = 'stage3'
   } else if (systolic >= 160 || diastolic >= 100) {
     level = 'stage2'
   } else if (systolic >= 140 || diastolic >= 90) {
     level = 'stage1'
+  } else if (systolic >= 130 || diastolic >= 85) {
+    level = 'high-normal'
   } else if (systolic >= 120 || diastolic >= 80) {
-    level = 'prehypertension'
-  } else {
     level = 'normal'
+  } else {
+    level = 'optimal'
   }
 
   const base = CLASSIFICATION_DETAILS[level]
-  const triggeredOnlyBySymptoms = level === 'crisis' && systolic < 180 && diastolic < 120 && hasSevereSymptoms
+  const triggeredOnlyBySymptoms = level === 'stage3' && systolic < 180 && diastolic < 110 && hasSevereSymptoms
 
   return {
     ...base,
     summary: triggeredOnlyBySymptoms
-      ? 'Anda melaporkan keluhan berat (pusing berat, nyeri dada, sesak napas, atau pandangan kabur). Kondisi ini memerlukan pemeriksaan darurat segera meskipun angka tensi tidak di atas 180/120 mmHg.'
+      ? 'Anda melaporkan keluhan berat (pusing berat, nyeri dada, sesak napas, atau pandangan kabur). Kondisi ini memerlukan pemeriksaan darurat segera meskipun angka tensi belum mencapai sistolik 180 atau diastolik 110 mmHg.'
       : base.summary,
-    hasLowReadingNote: level === 'normal' && (systolic < 90 || diastolic < 60),
+    hasLowReadingNote: level === 'optimal' && (systolic < 90 || diastolic < 60),
   }
 }
 

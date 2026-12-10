@@ -39,39 +39,46 @@ export interface BpGuideRow {
 
 export const BP_GUIDE_ROWS: BpGuideRow[] = [
   {
-    level: 'normal',
-    category: 'Normal',
+    level: 'optimal',
+    category: 'Optimal',
     systolic: '< 120 mmHg',
     diastolic: '< 80 mmHg',
     action: 'Pertahankan pola hidup sehat dan cek tensi minimal 1 bulan sekali.',
   },
   {
-    level: 'prehypertension',
-    category: 'Pra-Hipertensi (Waspada)',
-    systolic: '120 – 139 mmHg',
-    diastolic: '80 – 89 mmHg',
-    action: 'Mulai terapkan perilaku CERDIK dan kurangi makanan asin atau gorengan.',
+    level: 'normal',
+    category: 'Normal',
+    systolic: '120 – 129 mmHg',
+    diastolic: '80 – 84 mmHg',
+    action: 'Pertahankan pola hidup sehat dan cek tensi secara berkala.',
+  },
+  {
+    level: 'high-normal',
+    category: 'Normal tinggi',
+    systolic: '130 – 139 mmHg',
+    diastolic: '85 – 89 mmHg',
+    action: 'Terapkan pola hidup CERDIK dan pantau tekanan darah secara berkala.',
   },
   {
     level: 'stage1',
-    category: 'Hipertensi Tingkat 1',
+    category: 'Hipertensi tahap 1',
     systolic: '140 – 159 mmHg',
     diastolic: '90 – 99 mmHg',
     action: 'Konsultasikan ke Puskesmas, batasi garam maks. 1 sdt/hari, dan rutin kontrol.',
   },
   {
     level: 'stage2',
-    category: 'Hipertensi Tingkat 2',
+    category: 'Hipertensi tahap 2',
     systolic: '160 – 179 mmHg',
-    diastolic: '100 – 119 mmHg',
+    diastolic: '100 – 109 mmHg',
     action: 'Segera periksa ke dokter Puskesmas untuk evaluasi dan pengobatan rutin.',
   },
   {
-    level: 'crisis',
-    category: 'Krisis Hipertensi (Bahaya)',
+    level: 'stage3',
+    category: 'Hipertensi tahap 3',
     systolic: '≥ 180 mmHg',
-    diastolic: '≥ 120 mmHg',
-    action: 'Segera ke IGD atau Puskesmas terdekat sekarang juga, terutama bila ada gejala berat.',
+    diastolic: '≥ 110 mmHg',
+    action: 'Segera ke IGD atau Puskesmas terdekat sekarang juga.',
   },
 ]
 
@@ -189,15 +196,16 @@ export const CORE_EDUCATION_TOPICS: CoreEducationTopic[] = [
     icon: Activity,
     paragraphs: [
       'Hasil tensimeter selalu terdiri dari dua angka, misalnya 120/80 mmHg. Angka atas disebut Sistolik (tekanan saat jantung memompa darah), sedangkan angka bawah disebut Diastolik (tekanan saat jantung beristirahat di antara detak).',
+      'Hipertensi atau tekanan darah tinggi adalah kondisi ketika tekanan darah mencapai 140/90 mmHg atau lebih. Kondisi ini sering disebut silent killer karena dapat terjadi tanpa gejala, tetapi berisiko menyebabkan penyakit jantung, stroke, dan gangguan ginjal.',
       'Jika angka Sistolik dan Diastolik masuk ke kategori berbeda, penilaian selalu mengikuti kategori yang paling tinggi atau paling berisiko.',
     ],
     highlights: DANGER_SIGNS,
     callout: {
       label: 'Kapan harus segera ke IGD / Puskesmas?',
-      text: 'Segera cari pertolongan medis jika tensi mencapai 180/120 mmHg atau lebih, atau disertai nyeri dada, sesak napas, pusing hebat, bicara pelo, maupun pandangan kabur.',
+      text: 'Segera cari pertolongan medis jika sistolik mencapai 180 mmHg atau diastolik mencapai 110 mmHg, atau jika disertai nyeri dada, sesak napas, pusing hebat, bicara pelo, maupun pandangan kabur.',
     },
     ttsText:
-      'Panduan membaca angka tensi. Hasil pengukuran tekanan darah memiliki dua angka. Angka atas adalah sistolik saat jantung memompa, dan angka bawah adalah diastolik saat jantung beristirahat. Tensi normal adalah di bawah 120 per 80. Angka 120 sampai 139 atau 80 sampai 89 termasuk pra-hipertensi waspada. Angka 140 sampai 159 atau 90 sampai 99 termasuk hipertensi tingkat satu. Angka 160 sampai 179 atau 100 sampai 119 termasuk hipertensi tingkat dua. Sedangkan 180 atau 120 ke atas adalah krisis hipertensi berbahaya dan harus segera dibawa ke IGD atau Puskesmas terdekat, terutama bila muncul nyeri dada, sesak napas, pusing berat, atau pandangan kabur.',
+      'Panduan membaca angka tensi. Hasil pengukuran tekanan darah memiliki dua angka. Angka atas adalah sistolik saat jantung memompa, dan angka bawah adalah diastolik saat jantung beristirahat. Optimal adalah di bawah 120 per 80. Normal adalah 120 sampai 129 per 80 sampai 84. Normal tinggi adalah 130 sampai 139 per 85 sampai 89. Hipertensi tahap 1 adalah 140 sampai 159 per 90 sampai 99. Hipertensi tahap 2 adalah 160 sampai 179 per 100 sampai 109. Hipertensi tahap 3 adalah 180 atau lebih per 110 atau lebih. Jika kedua angka berada di kategori berbeda, ikuti kategori yang lebih tinggi.',
   },
   {
     id: 'dash-diet',
@@ -333,10 +341,10 @@ export function downloadPrintableGuide(guide: KaderGuide): void {
   <meta charset="UTF-8" />
   <title>${guide.title} — GARAM-ASIK</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 720px; margin: 32px auto; padding: 0 20px; color: #132a27; line-height: 1.65; }
-    .head { border-bottom: 3px solid #0d9488; padding-bottom: 12px; margin-bottom: 20px; }
-    .tag { display: inline-block; background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
-    h1, h2 { color: #0f766e; }
+    body { font-family: Arial, sans-serif; max-width: 720px; margin: 32px auto; padding: 0 20px; color: #112c4e; line-height: 1.65; }
+    .head { border-bottom: 3px solid #153b6e; padding-bottom: 12px; margin-bottom: 20px; }
+    .tag { display: inline-block; background: #e7f2f2; color: #153b6e; border: 1px solid #c7dfe2; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+    h1, h2 { color: #153b6e; }
     .foot { margin-top: 28px; padding-top: 12px; border-top: 1px solid #cbd5e1; font-size: 13px; color: #475569; }
     @media print { .noprint { display: none; } }
   </style>
